@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAT Exam System — OTP Verification</title>
+  <meta name="description" content="Enter the 6-digit OTP sent to your email to complete login." />
+  <link rel="stylesheet" href="css/main.css" />
+  <style>
+    .otp-root {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 32px 20px;
+      position: relative; overflow: hidden;
+    }
+    .otp-root::before {
+      content: '';
+      position: fixed;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(108,99,255,0.1) 0%, transparent 70%);
+      top: -100px; right: -100px; pointer-events: none;
+    }
+    .otp-root::after {
+      content: '';
+      position: fixed;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(62,207,207,0.08) 0%, transparent 70%);
+      bottom: -80px; left: -80px; pointer-events: none;
+    }
+
+    .otp-card {
+      width: 100%; max-width: 460px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 44px 40px;
+      box-shadow: var(--shadow-lg), var(--shadow-glow);
+      animation: fadeIn 0.45s var(--ease);
+      text-align: center;
+    }
+
+    .otp-icon-wrap {
+      width: 76px; height: 76px;
+      background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(62,207,207,0.15));
+      border: 1px solid rgba(108,99,255,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      margin: 0 auto 24px;
+      box-shadow: 0 0 30px rgba(108,99,255,0.2);
+    }
+
+    .otp-title { font-size: 1.55rem; font-weight: 800; margin-bottom: 8px; }
+    .otp-sub { color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 6px; }
+    .otp-email-display {
+      display: inline-block;
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.2);
+      border-radius: var(--radius-full);
+      padding: 5px 16px;
+      font-size: 0.82rem;
+      color: var(--primary-light);
+      font-weight: 600;
+      margin-bottom: 32px;
+    }
+
+    .otp-inputs { display: flex; gap: 10px; justify-content: center; margin-bottom: 8px; }
+    .otp-digit {
+      width: 54px; height: 64px;
+      background: var(--bg-surface);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 1.7rem; font-weight: 800;
+      text-align: center; color: var(--text-primary);
+      outline: none;
+      transition: all var(--transition);
+      font-family: 'Inter', sans-serif;
+    }
+    .otp-digit:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(108,99,255,0.25), 0 4px 12px rgba(108,99,255,0.2);
+    }
+    .otp-digit.filled { border-color: var(--accent); background: rgba(62,207,207,0.06); }
+
+    .otp-timer {
+      margin-top: 10px; margin-bottom: 28px;
+      font-size: 0.82rem; color: var(--text-muted);
+    }
+    .otp-timer span { color: var(--accent); font-weight: 600; }
+    .otp-timer a { color: var(--primary-light); cursor: pointer; }
+    .otp-timer a:hover { color: var(--accent); }
+
+    #otp-error { display: none; margin-bottom: 16px; }
+    #otp-error.show { display: flex; }
+
+    .otp-verify-btn { margin-bottom: 14px; }
+
+    .otp-back {
+      font-size: 0.8rem; color: var(--text-muted);
+      cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+      transition: color var(--transition);
+    }
+    .otp-back:hover { color: var(--text-primary); }
+  </style>
+</head>
+<body>
+  <div class="otp-root">
+    <div class="otp-card">
+      <div class="otp-icon-wrap">📬</div>
+      <h1 class="otp-title">Check your email</h1>
+      <p class="otp-sub">We sent a 6-digit verification code to</p>
+      <div class="otp-email-display" id="otp-email-display">—</div>
+
+      <div class="alert alert-error" id="otp-error">
+        <span>⚠️</span><span id="otp-error-msg">Incorrect OTP</span>
+      </div>
+
+      <form id="otp-form" novalidate>
+        <div class="otp-inputs" id="otp-inputs">
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="d0" aria-label="OTP digit 1" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="d1" aria-label="OTP digit 2" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="d2" aria-label="OTP digit 3" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="d3" aria-label="OTP digit 4" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="d4" aria-label="OTP digit 5" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" pattern="[0-9]" id="d5" aria-label="OTP digit 6" />
+        </div>
+
+        <div class="otp-timer" id="otp-timer">
+          Code expires in <span id="timer-val">10:00</span> &nbsp;·&nbsp;
+          <a id="resend-link" onclick="resendOtp()">Resend OTP</a>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg otp-verify-btn" id="verify-btn">
+          <span id="verify-btn-text">Verify & Login</span>
+          <span id="verify-spinner" class="spinner" style="display:none"></span>
+        </button>
+      </form>
+
+      <a class="otp-back" href="index.html">← Back to Login</a>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

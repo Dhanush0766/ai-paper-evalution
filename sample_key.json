@@ -1,0 +1,20 @@
+[
+    {
+        "question_no": 1,
+        "answer": "Photosynthesis is the process by which plants use sunlight, water, and carbon dioxide to create oxygen and energy in the form of sugar.",
+        "marks": 5,
+        "keywords": ["sunlight", "water", "process"]
+    },
+    {
+        "question_no": 2,
+        "answer": "H2O is the chemical formula for water.",
+        "marks": 2,
+        "keywords": ["water", "formula"]
+    },
+    {
+        "question_no": 3,
+        "answer": "Python is a high-level general-purpose programming language.",
+        "marks": 10,
+        "keywords": ["programming", "language", "high-level"]
+    }
+]

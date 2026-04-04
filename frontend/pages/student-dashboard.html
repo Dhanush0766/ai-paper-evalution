@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — FAT Exam System</title>
+  <meta name="description" content="Student dashboard: view AI-evaluated results with detailed feedback and request revaluation." />
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    .result-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .result-card:hover { box-shadow: var(--shadow-glow); border-color: var(--border-glow); transform: translateY(-2px); }
+    .result-score {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: var(--grad-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .result-detail-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 14px; }
+    .q-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap; }
+    .q-info { flex: 1; min-width: 200px; }
+    .marks-display { text-align: right; flex-shrink: 0; }
+    .marks-num { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+    .marks-max { font-size: 0.8rem; color: var(--text-muted); }
+    .reval-textarea {
+      width: 100%;
+      min-height: 100px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.875rem;
+      resize: vertical;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .reval-textarea:focus { border-color: var(--primary); }
+    .grade-pill {
+      display: inline-block;
+      padding: 3px 12px;
+      border-radius: var(--radius-full);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .circular-chart { width: 100px; height: 100px; }
+    .profile-section {
+      background: linear-gradient(135deg, rgba(108,99,255,0.12), rgba(62,207,207,0.08));
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      text-align: center;
+    }
+    .profile-avatar {
+      width: 80px; height: 80px;
+      background: var(--grad-primary);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 800;
+      margin: 0 auto 16px;
+      box-shadow: 0 0 30px rgba(108,99,255,0.35);
+    }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────── -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🎓</div>
+      <div class="sidebar-logo-text">FAT<span>Exam</span> AI</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">My Dashboard</div>
+      <button class="nav-item active" onclick="showSection('results')" id="nav-results">
+        <span class="nav-icon">📊</span> My Results
+      </button>
+      <button class="nav-item" onclick="showSection('revaluation')" id="nav-reval">
+        <span class="nav-icon">🔁</span> Revaluation
+      </button>
+      <button class="nav-item" onclick="showSection('profile')" id="nav-profile">
+        <span class="nav-icon">👤</span> Profile
+      </button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="sidebar-user">
+        <div class="avatar" id="stu-avatar">S</div>
+        <div>
+          <div style="font-size:0.85rem;font-weight:600" id="stu-name">Student</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)" id="stu-reg"></div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:8px" onclick="logout()">🔓 Sign Out</button>
+    </div>
+  </nav>
+
+  <!-- ── Main Content ──────────────────────────────────────── -->
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <div class="page-title" id="section-title">My Results</div>
+        <div class="page-subtitle" id="section-sub">View your AI-evaluated exam results</div>
+      </div>
+      <span class="badge badge-success">Student</span>
+    </header>
+
+    <div class="page-body">
+
+      <!-- RESULTS -->
+      <section id="sec-results" class="fade-in">
+        <div id="no-results" style="display:none" class="card" style="text-align:center;padding:48px">
+          <div style="font-size:3rem;margin-bottom:16px">📭</div>
+          <h3>No results published yet</h3>
+          <p>Your exam results will appear here once published by your faculty.</p>
+        </div>
+        <div class="grid-2" id="results-grid"><p>Loading your results...</p></div>
+      </section>
+
+      <!-- RESULT DETAIL (shown when a result card is clicked) -->
+      <section id="sec-result-detail" style="display:none" class="fade-in">
+        <div class="flex-between mb">
+          <button class="btn btn-ghost btn-sm" onclick="showSection('results')">← Back to Results</button>
+          <button class="btn btn-outline btn-sm" id="reval-request-btn" onclick="openRevalModal()">🔁 Request Revaluation</button>
+        </div>
+
+        <div class="card mb">
+          <div class="flex-between flex-wrap" style="gap:16px">
+            <div>
+              <h2 id="detail-exam-title" style="margin-bottom:4px">—</h2>
+              <div style="color:var(--text-muted);font-size:0.875rem" id="detail-meta">—</div>
+            </div>
+            <div style="text-align:right">
+              <div class="result-score" id="detail-score">—</div>
+              <div style="font-size:0.8rem;color:var(--text-secondary)" id="detail-max">/ — marks</div>
+              <span class="badge badge-primary mt-sm" id="detail-grade">—</span>
+            </div>
+          </div>
+          <div class="progress-bar mt" style="height:8px">
+            <div class="progress-fill" id="detail-progress" style="width:0%"></div>
+          </div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:6px" id="detail-pct">—% score</div>
+        </div>
+
+        <h3 style="margin-bottom:14px">📝 Question-wise Breakdown</h3>
+        <div id="question-breakdown"></div>
+      </section>
+
+      <!-- REVALUATION -->
+      <section id="sec-revaluation" style="display:none" class="fade-in">
+        <h3 style="margin-bottom:6px">🔁 My Revaluation Requests</h3>
+        <p style="margin-bottom:20px">Track the status of your revaluation applications.</p>
+        <div id="reval-list" class="grid-2"><p>Loading...</p></div>
+      </section>
+
+      <!-- PROFILE -->
+      <section id="sec-profile" style="display:none" class="fade-in">
+        <div class="profile-section" style="max-width:400px;margin:0 auto">
+          <div class="profile-avatar" id="profile-avatar-large">S</div>
+          <h2 id="profile-name">—</h2>
+          <div style="color:var(--text-secondary);margin-bottom:20px" id="profile-email">—</div>
+          <div style="display:flex;flex-direction:column;gap:10px;text-align:left">
+            <div class="flex-between" style="background:var(--bg-surface);padding:12px 16px;border-radius:var(--radius-md)">
+              <span style="color:var(--text-secondary);font-size:0.875rem">Reg No.</span>
+              <span id="profile-reg" style="font-weight:600">—</span>
+            </div>
+            <div class="flex-between" style="background:var(--bg-surface);padding:12px 16px;border-radius:var(--radius-md)">
+              <span style="color:var(--text-secondary);font-size:0.875rem">Department</span>
+              <span id="profile-dept" style="font-weight:600">—</span>
+            </div>
+            <div class="flex-between" style="background:var(--bg-surface);padding:12px 16px;border-radius:var(--radius-md)">
+              <span style="color:var(--text-secondary);font-size:0.875rem">Role</span>
+              <span class="badge badge-success">Student</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── REVALUATION REQUEST MODAL ──────────────────────────── -->
+<div class="modal-overlay" id="reval-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🔁 Request Revaluation</div>
+      <button class="modal-close" onclick="closeModal('reval-modal')">✕</button>
+    </div>
+    <div class="alert alert-info mb">
+      <span>ℹ️</span>
+      <span>Your paper will be reassigned to faculty for manual correction. Results may be updated.</span>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Reason for Revaluation</label>
+      <textarea
+        id="reval-reason"
+        class="reval-textarea"
+        placeholder="Please describe why you believe revaluation is needed (e.g., specific questions you think were incorrectly marked)..."
+      ></textarea>
+    </div>
+    <div id="reval-msg" style="display:none;margin-bottom:12px"></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('reval-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitRevaluation()">Submit Request</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="../js/api.js"></script>
+<script type="module" src="../js/student.js"></script>
+</body>
+</html>

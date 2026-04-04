@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — FAT Exam System</title>
+  <meta name="description" content="Exam Committee dashboard: manage faculty, exams, upload papers, and publish results." />
+  <link rel="stylesheet" href="../css/main.css" />
+  <style>
+    .section { margin-bottom: 36px; }
+    .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .exam-status { font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: var(--radius-full); }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────── -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🎓</div>
+      <div class="sidebar-logo-text">FAT<span>Exam</span> AI</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <button class="nav-item active" onclick="showSection('overview')" id="nav-overview">
+        <span class="nav-icon">📊</span> Dashboard
+      </button>
+
+      <div class="nav-section-label" style="margin-top:12px">Management</div>
+      <button class="nav-item" onclick="showSection('exams')" id="nav-exams">
+        <span class="nav-icon">📋</span> Exams
+      </button>
+      <button class="nav-item" onclick="showSection('faculty')" id="nav-faculty">
+        <span class="nav-icon">👨‍🏫</span> Faculty
+      </button>
+      <button class="nav-item" onclick="showSection('students')" id="nav-students">
+        <span class="nav-icon">👨‍🎓</span> Students
+      </button>
+
+      <div class="nav-section-label" style="margin-top:12px">Results</div>
+      <button class="nav-item" onclick="showSection('publish')" id="nav-publish">
+        <span class="nav-icon">🚀</span> Publish Results
+      </button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="sidebar-user">
+        <div class="avatar" id="admin-avatar">A</div>
+        <div>
+          <div style="font-size:0.85rem;font-weight:600" id="admin-name">Admin</div>
+          <div style="font-size:0.72rem;color:var(--text-muted)">Exam Committee</div>
+        </div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-full" style="margin-top:8px" onclick="logout()">
+        🔓 Sign Out
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Main Content ──────────────────────────────────────── -->
+  <div class="main-content">
+    <header class="top-header">
+      <div>
+        <div class="page-title" id="section-title">Dashboard</div>
+        <div class="page-subtitle" id="section-sub">Overview of the system</div>
+      </div>
+      <div class="flex flex-gap-sm">
+        <span class="badge badge-primary">Admin</span>
+      </div>
+    </header>
+
+    <div class="page-body">
+
+      <!-- ── OVERVIEW ─────────────────────────────────────── -->
+      <section id="sec-overview" class="section fade-in">
+        <div class="grid-4" id="stats-grid">
+          <div class="stat-card skeleton" style="height:100px"></div>
+          <div class="stat-card skeleton" style="height:100px"></div>
+          <div class="stat-card skeleton" style="height:100px"></div>
+          <div class="stat-card skeleton" style="height:100px"></div>
+        </div>
+
+        <div class="grid-2 mt-lg">
+          <div class="card">
+            <h3 style="margin-bottom:14px">📋 Recent Exams</h3>
+            <div id="recent-exams-list"><p>Loading...</p></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:14px">📣 Quick Actions</h3>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <button class="btn btn-primary" onclick="showSection('exams'); openCreateExam();">➕ Create New Exam</button>
+              <button class="btn btn-outline" onclick="showSection('faculty'); openCreateFaculty();">👨‍🏫 Add Faculty</button>
+              <button class="btn btn-outline" onclick="showSection('students'); openCreateStudent();">👨‍🎓 Add Student</button>
+              <button class="btn btn-ghost" onclick="showSection('publish')">🚀 Publish Results</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── EXAMS ─────────────────────────────────────────── -->
+      <section id="sec-exams" class="section fade-in" style="display:none">
+        <div class="section-header">
+          <div>
+            <div class="page-title">Exams</div>
+            <div class="page-subtitle">Manage all examinations</div>
+          </div>
+          <button class="btn btn-primary" onclick="openCreateExam()">➕ Create Exam</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th><th>Course</th><th>Department</th><th>Date</th><th>Status</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="exams-tbody">
+              <tr><td colspan="6" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── FACULTY ────────────────────────────────────────── -->
+      <section id="sec-faculty" class="section fade-in" style="display:none">
+        <div class="section-header">
+          <div>
+            <div class="page-title">Faculty</div>
+            <div class="page-subtitle">Manage faculty members</div>
+          </div>
+          <button class="btn btn-primary" onclick="openCreateFaculty()">➕ Add Faculty</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Department</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="faculty-tbody">
+              <tr><td colspan="4" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── STUDENTS ────────────────────────────────────────── -->
+      <section id="sec-students" class="section fade-in" style="display:none">
+        <div class="section-header">
+          <div>
+            <div class="page-title">Students</div>
+            <div class="page-subtitle">Manage enrolled students</div>
+          </div>
+          <button class="btn btn-primary" onclick="openCreateStudent()">➕ Add Student</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Name</th><th>Email</th><th>Reg No</th><th>Department</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="students-tbody">
+              <tr><td colspan="5" style="text-align:center;color:var(--text-muted)">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ── PUBLISH ─────────────────────────────────────────── -->
+      <section id="sec-publish" class="section fade-in" style="display:none">
+        <div class="page-title">Publish Results</div>
+        <div class="page-subtitle mb">Select an exam to view evaluated papers and publish verified results to students</div>
+        <div id="publish-list" style="display: flex; flex-direction: column; gap: 20px;"><p>Loading...</p></div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ── CREATE EXAM MODAL ──────────────────────────────────── -->
+<div class="modal-overlay" id="exam-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="exam-modal-title">Create New Exam</div>
+      <button class="modal-close" onclick="closeModal('exam-modal')">✕</button>
+    </div>
+    <form id="exam-form">
+      <input type="hidden" id="exam-id" />
+      <div class="form-group"><label class="form-label">Exam Title</label>
+        <input class="form-input" id="exam-title" placeholder="e.g. Data Structures FAT" required /></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Course Code</label>
+          <input class="form-input" id="exam-course" placeholder="CS301" required /></div>
+        <div class="form-group"><label class="form-label">Department</label>
+          <input class="form-input" id="exam-dept" placeholder="CSE" required /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Exam Date</label>
+          <input class="form-input" type="date" id="exam-date" required /></div>
+        <div class="form-group"><label class="form-label">Assign Faculty</label>
+          <select class="form-input" id="exam-faculty"><option value="">Select Faculty...</option></select></div>
+      </div>
+      <div id="exam-form-error" class="alert alert-error" style="display:none;margin-bottom:12px"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('exam-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Exam</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── ADD FACULTY MODAL ──────────────────────────────────── -->
+<div class="modal-overlay" id="faculty-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="fac-modal-title">Add Faculty Member</div>
+      <button class="modal-close" onclick="closeModal('faculty-modal')">✕</button>
+    </div>
+    <form id="faculty-form">
+      <input type="hidden" id="fac-id" />
+      <div class="form-group"><label class="form-label">Full Name</label>
+        <input class="form-input" id="fac-name" placeholder="Dr. Jane Smith" required /></div>
+      <div class="form-group"><label class="form-label">Email Address</label>
+        <input class="form-input" type="email" id="fac-email" placeholder="faculty@institution.edu" required /></div>
+      <div class="form-group"><label class="form-label">Department</label>
+        <input class="form-input" id="fac-dept" placeholder="Computer Science" required /></div>
+      <div class="form-group"><label class="form-label">Temporary Password</label>
+        <input class="form-input" type="password" id="fac-pw" placeholder="Min 8 characters" required /></div>
+      <div id="fac-form-error" class="alert alert-error" style="display:none;margin-bottom:12px"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('faculty-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Faculty</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ── ADD STUDENT MODAL ──────────────────────────────────── -->
+<div class="modal-overlay" id="student-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="stu-modal-title">Add Student</div>
+      <button class="modal-close" onclick="closeModal('student-modal')">✕</button>
+    </div>
+    <form id="student-form">
+      <input type="hidden" id="stu-id" />
+      <div class="form-group"><label class="form-label">Full Name</label>
+        <input class="form-input" id="stu-name" placeholder="Student Name" required /></div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Email</label>
+          <input class="form-input" type="email" id="stu-email" required /></div>
+        <div class="form-group"><label class="form-label">Reg No.</label>
+          <input class="form-input" id="stu-reg" placeholder="21CSE001" required /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label class="form-label">Department</label>
+          <input class="form-input" id="stu-dept" placeholder="CSE" required /></div>
+        <div class="form-group"><label class="form-label">Password</label>
+          <input class="form-input" type="password" id="stu-pw" required /></div>
+      </div>
+      <div id="stu-form-error" class="alert alert-error" style="display:none;margin-bottom:12px"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('student-modal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Student</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="../js/api.js"></script>
+<script type="module" src="../js/admin.js"></script>
+</body>
+</html>

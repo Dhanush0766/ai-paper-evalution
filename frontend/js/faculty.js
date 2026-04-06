@@ -318,7 +318,6 @@ document.getElementById("upload-form")?.addEventListener("submit", async e => {
   const msg = document.getElementById("upload-msg");
   const fd = new FormData();
   fd.append("exam_id", document.getElementById("up-exam-select").value);
-  fd.append("student_id", document.getElementById("up-student-id").value);
   fd.append("reg_no", document.getElementById("up-reg-no").value);
   fd.append("student_name", document.getElementById("up-student-name").value);
   const fileInput = document.getElementById("file-input");

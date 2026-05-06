@@ -1,6 +1,7 @@
 from flask import Blueprint, request, jsonify
 from bson import ObjectId
 from datetime import datetime
+import os
 from utils.db import get_collection
 from utils.decorators import token_required, role_required
 
@@ -58,8 +59,14 @@ def trigger_evaluation(sub_id):
     subs.update_one({"_id": ObjectId(sub_id)}, {"$set": {"status": "processing"}})
 
     try:
-        # Step 1: OCR
-        raw_text = extract_text(sub["file_path"])
+        # Step 1: OCR — use stored extracted_text if available, else run OCR
+        raw_text = sub.get("extracted_text", "")
+        if not raw_text:
+            file_path = sub["file_path"]
+            if not os.path.isabs(file_path):
+                backend_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+                file_path = os.path.join(backend_dir, file_path)
+            raw_text = extract_text(file_path)
 
         # Step 2: Segment
         student_answers = segment_answers(raw_text)

@@ -49,10 +49,10 @@ def send_otp_email(recipient_email: str, otp: str, recipient_name: str = "User")
 
     # Bypass SMTP for our fake sample users so the demo works smoothly
     if recipient_email.endswith("@fatexam.edu"):
-        print(f"\n──────────────────────────────────────────────────")
-        print(f"🔑 [DEV MODE] OTP for {recipient_email}")
-        print(f"▶▶ {otp} ◀◀")
-        print(f"──────────────────────────────────────────────────\n")
+        print("\n" + "="*50, flush=True)
+        print(f"  YOUR OTP CODE: {otp}", flush=True)
+        print(f"  For: {recipient_email}", flush=True)
+        print("="*50 + "\n", flush=True)
         return True
 
     try:

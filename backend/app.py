@@ -1,4 +1,9 @@
 import os
+import sys
+# Fix Windows console encoding to support Unicode/emoji in print statements
+if sys.stdout.encoding != 'utf-8':
+    sys.stdout.reconfigure(encoding='utf-8')
+    sys.stderr.reconfigure(encoding='utf-8')
 from flask import Flask, jsonify
 from flask_cors import CORS
 from config import Config
